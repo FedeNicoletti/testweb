@@ -4,6 +4,7 @@ import { Profile } from "@prisma/client";
 import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, MoreHorizontal, Pencil } from "lucide-react";
 import Link from "next/link";
+import { format } from "date-fns";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -55,6 +56,26 @@ export const columns: ColumnDef<Profile>[] = [
     },
   },
   {
+    accessorKey: "createdAt",
+    header: ({ column }) => {
+      return (
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
+          Created At
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    cell: ({ row }) => {
+      const createdAt = row.original.createdAt;
+      const formattedDate = format(new Date(createdAt), "yyyy-MM-dd HH:mm:ss");
+
+      return <div>{formattedDate}</div>;
+    },
+  },
+  {
     accessorKey: "userId",
     header: ({ column }) => {
       return (
@@ -97,28 +118,4 @@ export const columns: ColumnDef<Profile>[] = [
       );
     },
   },*/
-  {
-    id: "actions",
-    cell: ({ row }) => {
-      const { userId } = row.original;
-      return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-4 w-8 p-0">
-              <span className="sr-only">Open menu</span>
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <Link href={``}>
-              <DropdownMenuItem>
-                <Pencil className="h-4 w-4 mr-2" />
-                Edit
-              </DropdownMenuItem>
-            </Link>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      );
-    },
-  },
 ];
