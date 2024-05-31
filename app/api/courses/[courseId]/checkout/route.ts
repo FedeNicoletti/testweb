@@ -20,16 +20,16 @@ export async function POST(
       where: {
         id: params.courseId,
         isPublished: true,
-      }
+      },
     });
 
     const purchase = await db.purchase.findUnique({
       where: {
         userId_courseId: {
           userId: user.id,
-          courseId: params.courseId
-        }
-      }
+          courseId: params.courseId,
+        },
+      },
     });
 
     if (purchase) {
@@ -50,8 +50,8 @@ export async function POST(
             description: course.description!,
           },
           unit_amount: Math.round(course.price! * 100),
-        }
-      }
+        },
+      },
     ];
 
     let stripeCustomer = await db.stripeCustomer.findUnique({
@@ -60,10 +60,11 @@ export async function POST(
       },
       select: {
         stripeCustomerId: true,
-      }
+      },
     });
 
     if (!stripeCustomer) {
+      console.log("Creating new Stripe customer for user:", user.id);
       const customer = await stripe.customers.create({
         email: user.emailAddresses[0].emailAddress,
       });
@@ -72,8 +73,11 @@ export async function POST(
         data: {
           userId: user.id,
           stripeCustomerId: customer.id,
-        }
+        },
       });
+      console.log("New Stripe customer created:", customer.id);
+    } else {
+      console.log("Existing Stripe customer found:", stripeCustomer.stripeCustomerId);
     }
 
     const session = await stripe.checkout.sessions.create({
@@ -85,12 +89,14 @@ export async function POST(
       metadata: {
         courseId: course.id,
         userId: user.id,
-      }
+      },
     });
+
+    console.log("Stripe Checkout session created:", session.url);
 
     return NextResponse.json({ url: session.url });
   } catch (error) {
     console.log("[COURSE_ID_CHECKOUT]", error);
-    return new NextResponse("Internal Error", { status: 500 })
+    return new NextResponse("Internal Error", { status: 500 });
   }
 }

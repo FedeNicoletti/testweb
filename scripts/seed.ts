@@ -6,10 +6,10 @@ async function main() {
   try {
     await database.category.createMany({
       data: [
-        { name: "ECG" },
-        { name: "Diabetes" },
-        { name: "HTA" },
-        { name: "IAM" },
+        { name: "Strength" },
+        { name: "Mobility" },
+        { name: "Rehab" },
+        { name: "Nutrition" },
       ],
     });
 

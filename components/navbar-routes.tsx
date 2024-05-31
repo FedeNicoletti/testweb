@@ -2,7 +2,7 @@
 
 import { UserButton, useAuth } from "@clerk/nextjs";
 import { usePathname } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { Power, PowerOff, Undo2 } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -15,9 +15,8 @@ export const NavbarRoutes = () => {
   const pathname = usePathname();
 
   const isTeacherPage = pathname?.startsWith("/teacher");
-  const isCoursePage = pathname?.includes("/courses");
+  const isCoursePage = pathname?.includes("/teacher/courses/");
   const isSearchPage = pathname === "/search";
-
   return (
     <>
       {isSearchPage && (
@@ -26,24 +25,34 @@ export const NavbarRoutes = () => {
         </div>
       )}
       <div className="flex gap-x-2 ml-auto">
-        {isTeacherPage || isCoursePage ? (
+        {isTeacherPage ? (
           <Link href="/">
             <Button size="sm" variant="ghost">
-              <LogOut className="h-4 w-4 mr-2" />
-              Exit
+              <PowerOff className="h-4 w-4 mr-2" />
+              Teacher Mode
             </Button>
           </Link>
-        ) : isTeacher(userId) ? (
-          <Link href="/teacher/courses">
-            <Button size="sm" variant="ghost">
-              Teacher mode
-            </Button>
-          </Link>
-        ) : null}
-        <UserButton
-          afterSignOutUrl="/"
-        />
+        ) : (
+          <>
+            {isCoursePage ? (
+              <Link href="/teacher/courses">
+                <Button size="sm" variant="ghost">
+                  <Undo2 className="h-4 w-4 mr-2" />
+                  Back to courses
+                </Button>
+              </Link>
+            ) : isTeacher(userId) ? (
+              <Link href="/teacher/courses">
+                <Button size="sm" variant="ghost">
+                  <Power className="h-4 w-4 mr-2" />
+                  Teacher mode
+                </Button>
+              </Link>
+            ) : null}
+            <UserButton afterSignOutUrl="/" />
+          </>
+        )}
       </div>
     </>
-  )
-}
+  );
+};
