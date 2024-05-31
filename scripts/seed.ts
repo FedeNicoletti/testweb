@@ -5,12 +5,7 @@ const database = new PrismaClient();
 async function main() {
   try {
     await database.category.createMany({
-      data: [
-        { name: "Strength" },
-        { name: "Mobility" },
-        { name: "Rehab" },
-        { name: "Nutrition" },
-      ],
+      data: [{ name: "HTA" }, { name: "IAM" }],
     });
 
     console.log("Success");

@@ -16,11 +16,11 @@ const guestRoutes = [
     label: "Browse",
     href: "/search",
   },
-  {
+  /*   {
     icon: Users,
     label: "Community",
     href: "/community",
-  },
+  }, */
 ];
 
 const teacherRoutes = [
@@ -39,7 +39,7 @@ const teacherRoutes = [
     label: "Users",
     href: "/teacher/users",
   },
-]
+];
 
 export const SidebarRoutes = () => {
   const pathname = usePathname();
@@ -59,5 +59,5 @@ export const SidebarRoutes = () => {
         />
       ))}
     </div>
-  )
-}
+  );
+};
