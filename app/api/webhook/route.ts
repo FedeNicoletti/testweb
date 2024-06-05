@@ -27,12 +27,11 @@ export async function POST(req: Request) {
         }
       });
     } else {
-      return new NextResponse(`Webhook Error: Unhandled event type ${body.type}`, { status: 200 })
+      return new NextResponse(`Webhook Error: Unhandled event type ${body.type}`, { status: 400 })
     }
   } catch (error: any) {
     return new NextResponse(`Webhook Error: ${error.message}`, { status: 400 })
   }
-
-  return new NextResponse(null, { status: 200 });
+  return new NextResponse("Purchase created", { status: 200 });
 }
 
