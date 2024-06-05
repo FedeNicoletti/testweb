@@ -1,9 +1,8 @@
-import Stripe from "stripe";
 import { currentUser } from "@clerk/nextjs";
 import { NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
-import { stripe } from "@/lib/stripe";
+import { MPReturnState, MPItem, checkout } from "@/lib/mercadopago";
 
 export async function POST(
   req: Request,
@@ -40,59 +39,29 @@ export async function POST(
       return new NextResponse("Not found", { status: 404 });
     }
 
-    const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = [
+    const items: MPItem[] = [
       {
         quantity: 1,
-        price_data: {
-          currency: "USD",
-          product_data: {
-            name: course.title,
-            description: course.description!,
-          },
-          unit_amount: Math.round(course.price! * 100),
-        },
+        unit_price: course.price ?? 0,
+        title: course.title,
+        id: course.id,
       },
     ];
 
-    let stripeCustomer = await db.stripeCustomer.findUnique({
-      where: {
-        userId: user.id,
+
+
+    const session = await checkout({
+      items,
+      back_urls: {
+        success: `${process.env.NEXT_PUBLIC_APP_URL}/courses/${course.id}?success=1`,
+        failure: `${process.env.NEXT_PUBLIC_APP_URL}/courses/${course.id}?canceled=1`,
+        pending: `${process.env.NEXT_PUBLIC_APP_URL}/courses/${course.id}?pending=1`,
       },
-      select: {
-        stripeCustomerId: true,
-      },
+      auto_return: MPReturnState.approved,
+      notification_url: `${process.env.NEXT_PUBLIC_APP_URL}/api/webhook`
     });
 
-    if (!stripeCustomer) {
-      console.log("Creating new Stripe customer for user:", user.id);
-      const customer = await stripe.customers.create({
-        email: user.emailAddresses[0].emailAddress,
-      });
-
-      stripeCustomer = await db.stripeCustomer.create({
-        data: {
-          userId: user.id,
-          stripeCustomerId: customer.id,
-        },
-      });
-      console.log("New Stripe customer created:", customer.id);
-    } else {
-      console.log("Existing Stripe customer found:", stripeCustomer.stripeCustomerId);
-    }
-
-    const session = await stripe.checkout.sessions.create({
-      customer: stripeCustomer.stripeCustomerId,
-      line_items,
-      mode: 'payment',
-      success_url: `${process.env.NEXT_PUBLIC_APP_URL}/courses/${course.id}?success=1`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/courses/${course.id}?canceled=1`,
-      metadata: {
-        courseId: course.id,
-        userId: user.id,
-      },
-    });
-
-    console.log("Stripe Checkout session created:", session.url);
+    console.log("Mercadopago Checkout session created:", session.url);
 
     return NextResponse.json({ url: session.url });
   } catch (error) {
