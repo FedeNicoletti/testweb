@@ -1,25 +1,25 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 
-//import { db } from "@/lib/db";
+import { verifySignature } from "@/actions/verify-signature"
+import { payment } from "@/lib/mercadopago";
+
+import { db } from "@/lib/db";
 
 export async function POST(req: Request) {
-  const body = await req.text();
+  const body = await req.json();
   const h = headers();
 
   try {
-    console.log(body);
-    console.log(h);
-  } catch (error: any) {
-    return new NextResponse(`Webhook Error: ${error.message}`, { status: 400 })
-  }
-
-
-  /*if (event.type === "checkout.session.completed") {
+    const session = await payment(body.data.id);
+    const userId = session?.metadata?.userId;
+    const courseId = session?.metadata?.courseId;
+    const verify = verifySignature(h.get("x-signature") as string, h.get("x-request-id") as string, body.data.id)
+    if (body.type === "payment" && body.action === "payment.updated" && verify) {
       if (!userId || !courseId) {
         return new NextResponse(`Webhook Error: Missing metadata`, { status: 400 });
       }
-  
+
       await db.purchase.create({
         data: {
           courseId: courseId,
@@ -27,8 +27,11 @@ export async function POST(req: Request) {
         }
       });
     } else {
-      return new NextResponse(`Webhook Error: Unhandled event type ${event.type}`, { status: 200 })
-    }*/
+      return new NextResponse(`Webhook Error: Unhandled event type ${body.type}`, { status: 200 })
+    }
+  } catch (error: any) {
+    return new NextResponse(`Webhook Error: ${error.message}`, { status: 400 })
+  }
 
   return new NextResponse(null, { status: 200 });
 }

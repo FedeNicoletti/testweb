@@ -15,7 +15,8 @@ export interface MPCheckoutBody {
   items: MPItem[],
   back_urls: MPBackUrls,
   auto_return: MPReturnState,
-  notification_url: string
+  notification_url: string,
+  metadata: { userId: string, courseId: string }
 }
 export const mercadopago = axios.create({
   baseURL: "https://api.mercadopago.com",
@@ -27,5 +28,9 @@ export const mercadopago = axios.create({
 
 export const checkout = async (body: MPCheckoutBody) => {
   const { data } = await mercadopago.post("checkout/preferences", body)
+  return data
+}
+export const payment = async (id: string) => {
+  const { data } = await mercadopago.post(`payments/${id}`)
   return data
 }
