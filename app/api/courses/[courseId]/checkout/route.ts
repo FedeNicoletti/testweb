@@ -22,6 +22,7 @@ export async function POST(
       },
     });
 
+
     const purchase = await db.purchase.findUnique({
       where: {
         userId_courseId: {
@@ -61,9 +62,9 @@ export async function POST(
       notification_url: `${process.env.NEXT_PUBLIC_APP_URL}/api/webhook`
     });
 
-    console.log("Mercadopago Checkout session created:", session.url);
+    console.log("Mercadopago Checkout session created:", session.init_point);
 
-    return NextResponse.json({ url: session.url });
+    return NextResponse.json({ url: session.init_point });
   } catch (error) {
     console.log("[COURSE_ID_CHECKOUT]", error);
     return new NextResponse("Internal Error", { status: 500 });
