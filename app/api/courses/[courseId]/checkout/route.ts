@@ -56,7 +56,7 @@ export async function POST(
         pending: `${process.env.NEXT_PUBLIC_APP_URL}/courses/${course.id}?pending=1`,
       },
       auto_return: MPReturnState.approved,
-      notification_url: process.env.MERCADOPAGO_WEBHOOK_URL,
+      notification_url: process.env.MERCADOPAGO_WEBHOOK_URL ?? "",
       metadata: {
         userId: user.id,
         courseId: params.courseId,
