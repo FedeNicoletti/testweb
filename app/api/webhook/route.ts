@@ -11,12 +11,12 @@ export async function POST(req: Request) {
   const h = headers();
 
   try {
-    console.log("data", body)
-    const session = await payment(body.data.id);
+    const session = await payment(body.data.data.id);
     const userId = session?.metadata?.userId;
     const courseId = session?.metadata?.courseId;
-    const verify = verifySignature(h.get("x-signature") as string, h.get("x-request-id") as string, body.data.id)
-    if (body.type === "payment" && body.action === "payment.updated" && verify) {
+    console.log("session", session)
+    const verify = verifySignature(h.get("x-signature") as string, h.get("x-request-id") as string, body.data.data.id)
+    if (body.data.type === "payment" && body.data.action === "payment.created" && verify) {
       if (!userId || !courseId) {
         const res = new NextResponse(`Webhook Error: Missing metadata`, { status: 201 });
         console.log("Webhook Error: Missing metadata")
@@ -31,8 +31,8 @@ export async function POST(req: Request) {
         }
       });
     } else {
-      const res = new NextResponse(`Webhook Error: Unhandled event type ${body.type}`, { status: 201 })
-      console.log(`Webhook Error: Unhandled event type ${body.type}`)
+      const res = new NextResponse(`Webhook Error: Unhandled event type ${body.data.type}`, { status: 201 })
+      console.log(`Webhook Error: Unhandled event type ${body.data.type}`)
       res.headers.set("X-Message", "Webhook Error: Unhandled event or verification failed");
       return res
     }
