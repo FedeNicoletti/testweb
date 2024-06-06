@@ -51,7 +51,7 @@ export async function POST(
     const session = await checkout({
       items,
       back_urls: {
-        success: `${process.env.NEXT_PUBLIC_APP_URL}/courses/${course.id}?success=1`,
+        success: `https://testweb-npco.onrender.com/courses/${course.id}?success=1`,
         failure: `${process.env.NEXT_PUBLIC_APP_URL}/courses/${course.id}?canceled=1`,
         pending: `${process.env.NEXT_PUBLIC_APP_URL}/courses/${course.id}?pending=1`,
       },
