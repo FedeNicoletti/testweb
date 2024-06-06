@@ -11,6 +11,7 @@ export async function POST(req: Request) {
   const h = headers();
 
   try {
+    console.log("data", body)
     const session = await payment(body.data.id);
     const userId = session?.metadata?.userId;
     const courseId = session?.metadata?.courseId;
@@ -30,18 +31,18 @@ export async function POST(req: Request) {
         }
       });
     } else {
-      const res =  new NextResponse(`Webhook Error: Unhandled event type ${body.type}`, { status: 201 })
+      const res = new NextResponse(`Webhook Error: Unhandled event type ${body.type}`, { status: 201 })
       console.log(`Webhook Error: Unhandled event type ${body.type}`)
       res.headers.set("X-Message", "Webhook Error: Unhandled event or verification failed");
       return res
     }
   } catch (error: any) {
-    const res =  new NextResponse(`Webhook Error: ${error.message}`, { status: 201 })
+    const res = new NextResponse(`Webhook Error: ${error.message}`, { status: 201 })
     console.log(`Webhook Error: ${error.message}`);
     res.headers.set("X-Message", `Webhook Error: ${error.message}`);
     return res
   }
-  const res =  new NextResponse("Purchase created", { status: 200 });
+  const res = new NextResponse("Purchase created", { status: 200 });
   return res
 }
 
