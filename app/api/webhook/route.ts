@@ -12,9 +12,9 @@ export async function POST(req: Request) {
 
   try {
     const session = await payment(body.data.data.id);
+    console.log("session", session)
     const userId = session?.metadata?.userId;
     const courseId = session?.metadata?.courseId;
-    console.log("session", session)
     const verify = verifySignature(h.get("x-signature") as string, h.get("x-request-id") as string, body.data.data.id)
     if (body.data.type === "payment" && body.data.action === "payment.created" && verify) {
       if (!userId || !courseId) {
