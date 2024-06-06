@@ -18,6 +18,7 @@ export async function POST(req: Request) {
     if (body.type === "payment" && body.action === "payment.updated" && verify) {
       if (!userId || !courseId) {
         const res = new NextResponse(`Webhook Error: Missing metadata`, { status: 201 });
+        console.log("Webhook Error: Missing metadata")
         res.headers.set("X-Message", "Webhook Error: Missing metadata");
         return res
       }
@@ -30,12 +31,14 @@ export async function POST(req: Request) {
       });
     } else {
       const res =  new NextResponse(`Webhook Error: Unhandled event type ${body.type}`, { status: 201 })
-        res.headers.set("X-Message", "Webhook Error: Unhandled event or verification failed");
+      console.log(`Webhook Error: Unhandled event type ${body.type}`)
+      res.headers.set("X-Message", "Webhook Error: Unhandled event or verification failed");
       return res
     }
   } catch (error: any) {
     const res =  new NextResponse(`Webhook Error: ${error.message}`, { status: 201 })
-        res.headers.set("X-Message", `Webhook Error: ${error.message}`);
+    console.log(`Webhook Error: ${error.message}`);
+    res.headers.set("X-Message", `Webhook Error: ${error.message}`);
     return res
   }
   const res =  new NextResponse("Purchase created", { status: 200 });
