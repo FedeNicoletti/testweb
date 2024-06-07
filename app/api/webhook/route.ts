@@ -1,9 +1,8 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 
-import { verifySignature } from "@/actions/verify-signature"
+import { verifySignature } from "@/actions/verify-signature";
 import { payment } from "@/lib/mercadopago";
-
 import { db } from "@/lib/db";
 
 export async function POST(req: Request) {
@@ -29,8 +28,12 @@ export async function POST(req: Request) {
         data: {
           courseId: courseId,
           userId: userId,
-        }
+        },
       });
+
+      const response = new NextResponse("Purchase created", { status: 200 });
+      response.headers.set("X-Message", "Purchase created");
+      return response;
     } else {
       const res = new NextResponse(`Webhook Error: Unhandled event type ${body.type}`, { status: 201 })
       console.log(`Webhook Error: Unhandled event type ${body.type}`)
@@ -41,7 +44,4 @@ export async function POST(req: Request) {
     console.log(error);
     return res
   }
-  const res = new NextResponse("Purchase created", { status: 200 });
-  return res
 }
-
