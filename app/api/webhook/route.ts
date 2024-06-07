@@ -11,16 +11,17 @@ export async function POST(req: Request) {
   const h = headers();
 
   try {
-    const session = await payment(body.data.data.id);
-    console.log("session", session)
-    const userId = session?.metadata?.userId;
-    const courseId = session?.metadata?.courseId;
-    const verify = verifySignature(h.get("x-signature") as string, h.get("x-request-id") as string, body.data.data.id)
-    if (body.data.type === "payment" && body.data.action === "payment.created" && verify) {
+    if (!body.type && !body.action) {
+      return new NextResponse(null, { status: 200 })
+    }
+    const session = await payment(body.data.id);
+    const userId = session?.metadata?.user_id;
+    const courseId = session?.metadata?.course_id;
+    const verify = verifySignature(h.get("x-signature") as string, h.get("x-request-id") as string, body.data.id)
+    if (body.type === "payment" && body.action === "payment.created" && verify) {
       if (!userId || !courseId) {
         const res = new NextResponse(`Webhook Error: Missing metadata`, { status: 201 });
         console.log("Webhook Error: Missing metadata")
-        res.headers.set("X-Message", "Webhook Error: Missing metadata");
         return res
       }
 
@@ -31,15 +32,13 @@ export async function POST(req: Request) {
         }
       });
     } else {
-      const res = new NextResponse(`Webhook Error: Unhandled event type ${body.data.type}`, { status: 201 })
-      console.log(`Webhook Error: Unhandled event type ${body.data.type}`)
-      res.headers.set("X-Message", "Webhook Error: Unhandled event or verification failed");
+      const res = new NextResponse(`Webhook Error: Unhandled event type ${body.type}`, { status: 201 })
+      console.log(`Webhook Error: Unhandled event type ${body.type}`)
       return res
     }
   } catch (error: any) {
     const res = new NextResponse(`Webhook Error: ${error.message}`, { status: 201 })
-    console.log(`Webhook Error: ${error.message}`);
-    res.headers.set("X-Message", `Webhook Error: ${error.message}`);
+    console.log(error);
     return res
   }
   const res = new NextResponse("Purchase created", { status: 200 });

@@ -31,6 +31,6 @@ export const checkout = async (body: MPCheckoutBody) => {
   return data
 }
 export const payment = async (id: string) => {
-  const { data } = await mercadopago.post(`payments/${id}`)
+  const { data } = await mercadopago.get(`v1/payments/${id}`)
   return data
 }
