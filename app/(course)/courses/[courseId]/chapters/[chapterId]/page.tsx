@@ -103,5 +103,4 @@ const ChapterIdPage = async ({
     </div>
   );
 };
-
 export default ChapterIdPage;
