@@ -11,7 +11,7 @@ export async function POST(req: Request) {
 
   try {
     if (!body.type && !body.action) {
-      return new NextResponse(null, { status: 200 })
+      return new NextResponse("Missing Type And Action", { status: 400 })
     }
     const session = await payment(body.data.id);
     const userId = session?.metadata?.user_id;
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     const verify = verifySignature(h.get("x-signature") as string, h.get("x-request-id") as string, body.data.id)
     if (body.type === "payment" && body.action === "payment.created" && verify) {
       if (!userId || !courseId) {
-        const res = new NextResponse(`Webhook Error: Missing metadata`, { status: 201 });
+        const res = new NextResponse(`Webhook Error: Missing metadata`, { status: 400 });
         console.log("Webhook Error: Missing metadata")
         return res
       }
@@ -35,12 +35,12 @@ export async function POST(req: Request) {
       response.headers.set("X-Message", "Purchase created");
       return response;
     } else {
-      const res = new NextResponse(`Webhook Error: Unhandled event type ${body.type}`, { status: 201 })
+      const res = new NextResponse(`Webhook Error: Unhandled event type ${body.type}`, { status: 404 })
       console.log(`Webhook Error: Unhandled event type ${body.type}`)
       return res
     }
   } catch (error: any) {
-    const res = new NextResponse(`Webhook Error: ${error.message}`, { status: 201 })
+    const res = new NextResponse(`Webhook Error: ${error.message}`, { status: 500 })
     console.log(error);
     return res
   }
