@@ -1,4 +1,3 @@
-import { auth } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
 
 import { getAnalytics } from "@/actions/get-analytics";
@@ -7,7 +6,7 @@ import { DataCard } from "./_components/data-card";
 import { Chart } from "./_components/chart";
 
 const AnalyticsPage = async () => {
-  const { userId } = auth();
+  const userId = "user_2iswc2TC4ZODheVBKDFgmNdOOz2";
 
   if (!userId) {
     return redirect("/");
@@ -19,7 +18,7 @@ const AnalyticsPage = async () => {
     totalSales,
   } = await getAnalytics(userId);
 
-  return ( 
+  return (
     <div className="p-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <DataCard
@@ -36,7 +35,7 @@ const AnalyticsPage = async () => {
         data={data}
       />
     </div>
-   );
+  );
 }
- 
+
 export default AnalyticsPage;
