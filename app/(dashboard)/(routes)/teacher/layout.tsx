@@ -12,7 +12,6 @@ const TeacherLayout = ({
   if (!isTeacher(userId)) {
     return redirect("/");
   }
-
   return <>{children}</>
 }
  
