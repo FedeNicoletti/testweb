@@ -4,9 +4,11 @@ import { getAnalytics } from "@/actions/get-analytics";
 
 import { DataCard } from "./_components/data-card";
 import { Chart } from "./_components/chart";
+import { auth } from "@clerk/nextjs";
 
 const AnalyticsPage = async () => {
-  const userId = "user_2iswc2TC4ZODheVBKDFgmNdOOz2";
+  const { userId } = auth();
+  //const userId = "user_2iswc2TC4ZODheVBKDFgmNdOOz2";
 
   if (!userId) {
     return redirect("/");
