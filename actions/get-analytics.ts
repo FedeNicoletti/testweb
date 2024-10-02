@@ -13,7 +13,11 @@ const groupByCourse = (purchases: PurchaseWithCourse[]) => {
     if (!grouped[courseTitle]) {
       grouped[courseTitle] = 0;
     }
-    grouped[courseTitle] += purchase.price!;
+    if (!purchase.price) {
+      grouped[courseTitle] += purchase.course.price!;
+    } else {
+      grouped[courseTitle] += purchase.price!;
+    }
   });
 
   return grouped;
