@@ -22,7 +22,7 @@ const ChapterIdPage = async ({
     return redirect("/");
   }
 
-  const { chapter,course, attachments, nextChapter, userProgress, purchase } =
+  const { chapter,course,attachments, nextChapter, userProgress, purchase } =
     await getChapter({
       userId,
       chapterId: params.chapterId,
