@@ -13,10 +13,10 @@ const groupByCourse = (purchases: PurchaseWithCourse[]) => {
     if (!grouped[courseTitle]) {
       grouped[courseTitle] = 0;
     }
-    if (!purchase.price) {
+    if (!purchase.total) {
       grouped[courseTitle] += purchase.course.price!;
     } else {
-      grouped[courseTitle] += purchase.price!;
+      grouped[courseTitle] += purchase.total!;
     }
   });
 
