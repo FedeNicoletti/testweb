@@ -16,10 +16,11 @@ export async function POST(req: Request) {
     const session = await payment(body.data.id);
     const userId = session?.metadata?.user_id;
     const courseId = session?.metadata?.course_id;
+    const price = session?.transaction_details?.net_received_amount;
     const verify = verifySignature(h.get("x-signature") as string, h.get("x-request-id") as string, body.data.id)
     if (body.type === "payment" && body.action === "payment.created" && verify) {
-      if (!userId || !courseId) {
-        const res = new NextResponse(`Webhook Error: Missing metadata`, { status: 400 });
+      if (!userId || !courseId || !price) {
+        const res = new NextResponse(`Webhook Error: Missing metadata or transaction details`, { status: 400 });
         console.log("Webhook Error: Missing metadata")
         return res
       }
@@ -28,6 +29,7 @@ export async function POST(req: Request) {
         data: {
           courseId: courseId,
           userId: userId,
+          price: price,
         },
       });
 
