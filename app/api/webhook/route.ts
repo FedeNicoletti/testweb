@@ -35,6 +35,16 @@ export async function POST(req: Request) {
         },
       });
 
+      const couponCode = session?.metadata?.coupon_code;
+      if (couponCode) {
+        await db.coupon.updateMany({
+          where: { code: couponCode },
+          data: { usedCount: { increment: 1 } },
+        }).catch(err => {
+          console.log("[WEBHOOK] Failed to increment coupon count", err);
+        });
+      }
+
       const response = new NextResponse("Purchase created", { status: 200 });
       response.headers.set("X-Message", "Purchase created");
       return response;

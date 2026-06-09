@@ -39,10 +39,37 @@ export async function POST(
       return new NextResponse("Not found", { status: 404 });
     }
 
+    let finalPrice = course.price ?? 0;
+    let couponCode: string | null = null;
+
+    try {
+      const body = await req.json();
+      couponCode = body.couponCode || null;
+    } catch {
+      couponCode = null;
+    }
+
+    if (couponCode) {
+      const coupon = await db.coupon.findUnique({
+        where: {
+          code: couponCode.trim().toUpperCase(),
+        },
+      });
+
+      if (coupon && coupon.isActive) {
+        const isExpired = coupon.expiresAt && new Date(coupon.expiresAt) < new Date();
+        const isLimitReached = coupon.maxUses && coupon.usedCount >= coupon.maxUses;
+
+        if (!isExpired && !isLimitReached) {
+          finalPrice = finalPrice * (1 - coupon.discount / 100);
+        }
+      }
+    }
+
     const items: MPItem[] = [
       {
         quantity: 1,
-        unit_price: course.price ?? 0,
+        unit_price: finalPrice,
         title: course.title,
         id: course.id,
       },
@@ -60,6 +87,7 @@ export async function POST(
       metadata: {
         userId: user.id,
         courseId: params.courseId,
+        couponCode: couponCode || "",
       },
     });
 

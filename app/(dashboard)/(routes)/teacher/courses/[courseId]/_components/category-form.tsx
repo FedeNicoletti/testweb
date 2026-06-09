@@ -4,7 +4,7 @@ import * as z from "zod";
 import axios from "axios";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Pencil } from "lucide-react";
+import { Pencil, Settings } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/ui/textarea";
 import { Combobox } from "@/components/ui/combobox";
+import { ManageCategoriesModal } from "@/components/modals/manage-categories-modal";
 
 interface CategoryFormProps {
   initialData: Course;
@@ -38,6 +39,7 @@ export const CategoryForm = ({
   options,
 }: CategoryFormProps) => {
   const [isEditing, setIsEditing] = useState(false);
+  const [isManageCategoriesOpen, setIsManageCategoriesOpen] = useState(false);
 
   const toggleEdit = () => setIsEditing((current) => !current);
 
@@ -69,16 +71,26 @@ export const CategoryForm = ({
     <div className="mt-6 border bg-slate-100 rounded-md p-4">
       <div className="font-medium flex items-center justify-between">
         Course category
-        <Button onClick={toggleEdit} variant="ghost">
-          {isEditing ? (
-            <>Cancel</>
-          ) : (
-            <>
-              <Pencil className="h-4 w-4 mr-2" />
-              Edit category
-            </>
-          )}
-        </Button>
+        <div className="flex items-center gap-x-2">
+          <Button
+            onClick={() => setIsManageCategoriesOpen(true)}
+            variant="ghost"
+            size="sm"
+          >
+            <Settings className="h-4 w-4 mr-2" />
+            Manage
+          </Button>
+          <Button onClick={toggleEdit} variant="ghost">
+            {isEditing ? (
+              <>Cancel</>
+            ) : (
+              <>
+                <Pencil className="h-4 w-4 mr-2" />
+                Edit category
+              </>
+            )}
+          </Button>
+        </div>
       </div>
       {!isEditing && (
         <p className={cn(
@@ -120,6 +132,11 @@ export const CategoryForm = ({
           </form>
         </Form>
       )}
+      <ManageCategoriesModal
+        isOpen={isManageCategoriesOpen}
+        onClose={() => setIsManageCategoriesOpen(false)}
+        onCategoriesChange={() => router.refresh()}
+      />
     </div>
   )
 }

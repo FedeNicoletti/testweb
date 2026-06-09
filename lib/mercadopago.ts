@@ -16,7 +16,7 @@ export interface MPCheckoutBody {
   back_urls: MPBackUrls,
   auto_return: MPReturnState,
   notification_url: string,
-  metadata: { userId: string, courseId: string }
+  metadata: { userId: string, courseId: string, couponCode?: string }
 }
 export const mercadopago = axios.create({
   baseURL: "https://api.mercadopago.com",

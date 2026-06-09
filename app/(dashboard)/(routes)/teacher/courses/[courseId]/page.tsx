@@ -1,10 +1,12 @@
 import { auth } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
-import { CircleDollarSign, File, LayoutDashboard, ListChecks } from "lucide-react";
+import { CircleDollarSign, File, LayoutDashboard, ListChecks, Users } from "lucide-react";
+import Link from "next/link";
 
 import { db } from "@/lib/db";
 import { IconBadge } from "@/components/icon-badge";
 import { Banner } from "@/components/banner";
+import { Button } from "@/components/ui/button";
 
 import { TitleForm } from "./_components/title-form";
 import { DescriptionForm } from "./_components/description-form";
@@ -88,11 +90,19 @@ const CourseIdPage = async ({
               Complete all fields {completionText}
             </span>
           </div>
-          <Actions
-            disabled={!isComplete}
-            courseId={params.courseId}
-            isPublished={course.isPublished}
-          />
+          <div className="flex items-center gap-x-2">
+            <Link href={`/teacher/courses/${params.courseId}/students`}>
+              <Button variant="outline" size="sm">
+                <Users className="h-4 w-4 mr-2" />
+                Students
+              </Button>
+            </Link>
+            <Actions
+              disabled={!isComplete}
+              courseId={params.courseId}
+              isPublished={course.isPublished}
+            />
+          </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-16">
           <div>
