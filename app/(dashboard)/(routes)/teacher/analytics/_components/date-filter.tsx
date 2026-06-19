@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Calendar } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -88,18 +89,18 @@ export const DateFilter = ({ onDateRangeChange }: DateFilterProps) => {
 
       {selectedRange === "custom" && (
         <div className="flex items-center gap-2">
-          <input
+          <Input
             type="date"
             value={customFrom}
             onChange={(e) => setCustomFrom(e.target.value)}
-            className="px-3 py-1.5 border border-slate-300 rounded-md text-sm"
+            className="w-[150px]"
           />
           <span className="text-slate-500 text-sm">to</span>
-          <input
+          <Input
             type="date"
             value={customTo}
             onChange={(e) => setCustomTo(e.target.value)}
-            className="px-3 py-1.5 border border-slate-300 rounded-md text-sm"
+            className="w-[150px]"
           />
           <Button
             onClick={handleCustomApply}
