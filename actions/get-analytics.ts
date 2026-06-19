@@ -61,80 +61,73 @@ export const getAnalytics = async (userId: string, dateRange?: DateRange) => {
     const totalSales = purchases.length;
 
     const courseIds = Array.from(new Set(purchases.map(p => p.courseId)));
-    
-    const completionRates = await Promise.all(
-      courseIds.map(async (courseId) => {
-        const course = await db.course.findUnique({
-          where: { id: courseId },
-          include: {
-            chapters: {
-              where: { isPublished: true },
-              select: { id: true }
-            }
-          }
-        });
 
-        if (!course || course.chapters.length === 0) {
-          return { courseTitle: course?.title || "Unknown", rate: 0 };
+    const coursesWithChapters = await db.course.findMany({
+      where: { id: { in: courseIds } },
+      include: {
+        chapters: {
+          where: { isPublished: true },
+          select: { id: true }
         }
+      }
+    });
 
-        const coursePurchases = purchases.filter(p => p.courseId === courseId);
-        const completedCount = await Promise.all(
-          coursePurchases.map(async (purchase) => {
-            const progress = await db.userProgress.count({
-              where: {
-                userId: purchase.userId,
-                chapterId: { in: course.chapters.map(c => c.id) },
-                isCompleted: true
-              }
-            });
-            return progress === course.chapters.length ? 1 : 0;
-          })
-        );
+    const courseMap = new Map(coursesWithChapters.map(c => [c.id, c]));
 
-        const completedStudents = completedCount.reduce((sum: number, val: number) => sum + val, 0);
-        const rate = coursePurchases.length > 0 
-          ? (completedStudents / coursePurchases.length) * 100 
-          : 0;
+    const progressEntries: { userId: string; chapterId: string }[] = courseIds.length > 0
+      ? await db.userProgress.findMany({
+          where: {
+            chapterId: {
+              in: coursesWithChapters.flatMap(c => c.chapters.map(ch => ch.id))
+            },
+            isCompleted: true
+          },
+          select: { userId: true, chapterId: true }
+        })
+      : [];
 
-        return { courseTitle: course.title, rate: Math.round(rate) };
-      })
-    );
-
-    const activeStudents = await Promise.all(
-      courseIds.map(async (courseId) => {
-        const course = await db.course.findUnique({
-          where: { id: courseId },
-          include: {
-            chapters: {
-              where: { isPublished: true },
-              select: { id: true }
-            }
-          }
-        });
-
-        if (!course || course.chapters.length === 0) {
-          return { courseTitle: course?.title || "Unknown", count: 0 };
+    const progressMap = new Map<string, Map<string, number>>();
+    for (const entry of progressEntries) {
+      if (!progressMap.has(entry.userId)) {
+        progressMap.set(entry.userId, new Map());
+      }
+      const userMap = progressMap.get(entry.userId)!;
+      for (const course of coursesWithChapters) {
+        if (course.chapters.some(ch => ch.id === entry.chapterId)) {
+          const current = userMap.get(course.id) || 0;
+          userMap.set(course.id, current + 1);
         }
+      }
+    }
 
-        const coursePurchases = purchases.filter(p => p.courseId === courseId);
-        const activeCount = await Promise.all(
-          coursePurchases.map(async (purchase) => {
-            const progress = await db.userProgress.count({
-              where: {
-                userId: purchase.userId,
-                chapterId: { in: course.chapters.map(c => c.id) },
-                isCompleted: true
-              }
-            });
-            return progress > 0 && progress < course.chapters.length ? 1 : 0;
-          })
-        );
+    const completionRates = courseIds.map(courseId => {
+      const course = courseMap.get(courseId);
+      if (!course || course.chapters.length === 0) {
+        return { courseTitle: course?.title || "Unknown", rate: 0 };
+      }
+      const coursePurchases = purchases.filter(p => p.courseId === courseId);
+      const completedStudents = coursePurchases.filter(p => {
+        const userProgress = progressMap.get(p.userId)?.get(courseId) || 0;
+        return userProgress === course.chapters.length;
+      }).length;
+      const rate = coursePurchases.length > 0
+        ? (completedStudents / coursePurchases.length) * 100
+        : 0;
+      return { courseTitle: course.title, rate: Math.round(rate) };
+    });
 
-        const count = activeCount.reduce((sum: number, val: number) => sum + val, 0);
-        return { courseTitle: course.title, count };
-      })
-    );
+    const activeStudents = courseIds.map(courseId => {
+      const course = courseMap.get(courseId);
+      if (!course || course.chapters.length === 0) {
+        return { courseTitle: course?.title || "Unknown", count: 0 };
+      }
+      const coursePurchases = purchases.filter(p => p.courseId === courseId);
+      const count = coursePurchases.filter(p => {
+        const userProgress = progressMap.get(p.userId)?.get(courseId) || 0;
+        return userProgress > 0 && userProgress < course.chapters.length;
+      }).length;
+      return { courseTitle: course.title, count };
+    });
 
     let comparison = {
       previousRevenue: 0,
