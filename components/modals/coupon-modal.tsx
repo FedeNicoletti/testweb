@@ -5,6 +5,7 @@ import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useEffect } from "react";
+import { format } from "date-fns";
 import toast from "react-hot-toast";
 
 import {
@@ -67,7 +68,10 @@ export const CouponModal = ({
       form.reset({
         code: coupon.code,
         discount: coupon.discount,
-        expiresAt: coupon.expiresAt ? coupon.expiresAt.toISOString().split("T")[0] : "",
+        // datetime-local expects local time "yyyy-MM-ddTHH:mm"
+        expiresAt: coupon.expiresAt
+          ? format(new Date(coupon.expiresAt), "yyyy-MM-dd'T'HH:mm")
+          : "",
         maxUses: coupon.maxUses || undefined,
         isActive: coupon.isActive,
       });
@@ -89,7 +93,8 @@ export const CouponModal = ({
       const data = {
         code: values.code,
         discount: values.discount,
-        expiresAt: values.expiresAt || null,
+        // Convert the admin's local date+time to an exact instant (UTC ISO)
+        expiresAt: values.expiresAt ? new Date(values.expiresAt).toISOString() : null,
         maxUses: values.maxUses || null,
         isActive: values.isActive,
       };
@@ -188,7 +193,7 @@ export const CouponModal = ({
                     <FormControl>
                       <Input
                         disabled={isLoading}
-                        type="date"
+                        type="datetime-local"
                         className="bg-zinc-300/50 border-0 focus-visible:ring-0 text-black focus-visible:ring-offset-0"
                         {...field}
                       />

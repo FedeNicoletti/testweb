@@ -70,7 +70,7 @@ export const columns: ColumnDef<Coupon & { onEdit: (coupon: Coupon) => void; onD
       const isExpired = new Date(expiresAt) < new Date()
       return (
         <div className={cn(isExpired && "text-red-500")}>
-          {format(expiresAt, "yyyy-MM-dd")}
+          {format(new Date(expiresAt), "yyyy-MM-dd HH:mm")}
         </div>
       )
     },

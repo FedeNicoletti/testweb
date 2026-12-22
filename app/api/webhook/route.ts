@@ -35,7 +35,9 @@ export async function POST(req: Request) {
         },
       });
 
-      const couponCode = session?.metadata?.coupon_code;
+      const rawCouponCode = session?.metadata?.coupon_code;
+      const couponCode =
+        typeof rawCouponCode === "string" ? rawCouponCode.trim().toUpperCase() : "";
       if (couponCode) {
         await db.coupon.updateMany({
           where: { code: couponCode },

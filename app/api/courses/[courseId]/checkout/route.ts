@@ -44,7 +44,10 @@ export async function POST(
 
     try {
       const body = await req.json();
-      couponCode = body.couponCode || null;
+      couponCode =
+        typeof body.couponCode === "string" && body.couponCode.trim()
+          ? body.couponCode.trim().toUpperCase()
+          : null;
     } catch {
       couponCode = null;
     }
@@ -52,7 +55,7 @@ export async function POST(
     if (couponCode) {
       const coupon = await db.coupon.findUnique({
         where: {
-          code: couponCode.trim().toUpperCase(),
+          code: couponCode,
         },
       });
 
